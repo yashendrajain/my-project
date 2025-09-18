@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication - Rxly</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5;
+        }
+        .auth-container {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <h2>Completing Authentication</h2>
+        <div class="loader"></div>
+        <p>Please wait while we complete your authentication...</p>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://mbgzbdiyhauiinawivpg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1iZ3piZGl5aGF1aWluYXdpdnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDczNzEyMDQsImV4cCI6MjA2Mjk0NzIwNH0.Pruz8E2BoQ7lcXdjKdC7D5u01ofrpuusJKa2QagbhRg';
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                persistSession: true,
+                storageKey: 'rxly_auth',
+                storage: window.localStorage,
+                autoRefreshToken: true,
+                detectSessionInUrl: true,
+                flowType: 'pkce'
+            }
+        });
+
+        // Handle the auth callback
+        async function handleAuthCallback() {
+            try {
+                // First check for stored session
+                const storedSession = localStorage.getItem('rxly_session');
+                if (storedSession) {
+                    try {
+                        const parsedSession = JSON.parse(storedSession);
+                        // Verify the stored session
+                        const { data: { session }, error: verifyError } = 
+                            await supabase.auth.getSession();
+                        
+                        if (!verifyError && session) {
+                            // Session is valid, redirect to main page
+                            window.location.href = '/';
+                            return;
+                        }
+                    } catch (parseError) {
+                        console.error('Error parsing stored session:', parseError);
+                        localStorage.removeItem('rxly_session');
+                    }
+                }
+
+                // Check for session in URL (OAuth callback)
+                const { data: { session }, error } = await supabase.auth.getSession();
+                
+                if (error) {
+                    console.error('Session error:', error);
+                    throw error;
+                }
+
+                if (session) {
+                    // Store session in localStorage for persistence
+                    localStorage.setItem('rxly_session', JSON.stringify(session));
+                    // Redirect to the main page
+                    window.location.href = '/';
+                } else {
+                    // No valid session found, redirect to login
+                    window.location.href = '/?error=no_session';
+                }
+            } catch (error) {
+                console.error('Auth callback error:', error);
+                localStorage.removeItem('rxly_session');
+                window.location.href = '/?error=' + encodeURIComponent(error.message);
+            }
+        }
+
+        // Run the auth callback when the page loads
+        handleAuthCallback();
+    </script>
+</body>
+</html> 

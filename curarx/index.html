@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rxly - Healthcare SaaS Platform</title>
+    <!-- Font for the app -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="auth-section" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh;">
+        <div class="card" style="max-width: 350px; width: 100%; margin: 2rem auto; padding: 2rem;">
+            <h2 class="card-title" style="text-align:center; margin-bottom: 1.5rem;">Login to Rxly</h2>
+            <!-- Social Login Buttons -->
+            <div class="social-login-group" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+                <button id="google-login-btn" class="btn btn-outline" type="button" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg" alt="Google" style="width: 20px; height: 20px;"> Login with Google
+                </button>
+                <button id="apple-login-btn" class="btn btn-outline" type="button" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apple/apple-original.svg" alt="Apple" style="width: 20px; height: 20px;"> Login with Apple
+                </button>
+                <button id="microsoft-login-btn" class="btn btn-outline" type="button" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoft/microsoft-original.svg" alt="Microsoft" style="width: 20px; height: 20px;"> Login with Microsoft
+                </button>
+            </div>
+            <!-- Login Form -->
+            <form id="login-form" style="display: block;">
+                <div class="form-group">
+                    <label class="form-label" for="auth-email">Email</label>
+                    <input type="email" id="auth-email" class="form-control" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="auth-password">Password</label>
+                    <input type="password" id="auth-password" class="form-control" placeholder="Password" required>
+                </div>
+                <div class="form-actions" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button id="login-btn" class="btn btn-primary" type="button">Login</button>
+                    <button id="show-signup-btn" class="btn btn-outline" type="button">Sign Up</button>
+                </div>
+                <div style="margin-top: 0.5rem; text-align: right;">
+                    <a href="#" id="show-forgot-btn" style="font-size: 0.95em; color: var(--primary-color); text-decoration: underline; cursor: pointer;">Forgot Password?</a>
+                </div>
+            </form>
+            <!-- Signup Form -->
+            <form id="signup-form" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="signup-email">Email</label>
+                    <input type="email" id="signup-email" class="form-control" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="signup-password">Password</label>
+                    <input type="password" id="signup-password" class="form-control" placeholder="Password" required>
+                </div>
+                <div class="form-actions" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button id="signup-btn" class="btn btn-primary" type="button">Sign Up</button>
+                    <button id="show-login-btn" class="btn btn-outline" type="button">Back to Login</button>
+                </div>
+            </form>
+            <!-- Forgot Password Form -->
+            <form id="forgot-form" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="forgot-email">Enter your email to reset password</label>
+                    <input type="email" id="forgot-email" class="form-control" placeholder="Email" required>
+                </div>
+                <div class="form-actions" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button id="forgot-btn" class="btn btn-primary" type="button">Send Reset Link</button>
+                    <button id="show-login-btn2" class="btn btn-outline" type="button">Back to Login</button>
+                </div>
+            </form>
+            <div id="auth-message" style="margin-top: 1rem; color: var(--danger-color);"></div>
+        </div>
+    </div>
+    <div class="app-container" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="rxly.jpg" alt="Rxly Logo" class="logo-image">
+                    <span>Rxly</span>
+                </div>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Main</h3>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                    <polyline points="10 9 9 9 8 9"></polyline>
+                                </svg>
+                                SOAP Notes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 11.08V8l-6-6H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h6"></path>
+                                    <path d="M14 3v5h5"></path>
+                                    <circle cx="16" cy="16" r="6"></circle>
+                                    <path d="M16 14v4h3"></path>
+                                </svg>
+                                Patients
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Management</h3>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                                </svg>
+                                Medications
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m19 14-5-5-9 9-3-3"></path>
+                                    <path d="M18 22H4a2 2 0 0 1-2-2V6"></path>
+                                </svg>
+                                Analytics
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Settings</h3>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+                                </svg>
+                                Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <img src="https://ui-avatars.com/api/?name=John+Doe&background=random" alt="User Avatar">
+                    </div>
+                    <div class="user-info">
+                        <h4 class="user-name">John Doe</h4>
+                        <p class="user-role">Healthcare Provider</p>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-outline" style="width: 100%; margin-top: 1rem;">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="page-title">SOAP Note Generator</h1>
+                </div>
+                <div class="header-right">
+                    <div class="header-actions">
+                        <button class="btn btn-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </button>
+                        <button class="btn btn-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="16"></line>
+                            <line x1="8" y1="12" x2="16" y2="12"></line>
+                        </svg>
+                        New Patient
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 11.08V8l-6-6H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h6"></path>
+                                <path d="M14 3v5h5"></path>
+                                <circle cx="16" cy="16" r="6"></circle>
+                                <path d="M16 14v4h3"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Total Patients</h3>
+                            <p class="stat-value">1,234</p>
+                            <p class="stat-change positive">+12% from last month</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">SOAP Notes</h3>
+                            <p class="stat-value">456</p>
+                            <p class="stat-change positive">+8% from last month</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="12" y1="8" x2="12" y2="16"></line>
+                                <line x1="8" y1="12" x2="16" y2="12"></line>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Active Medications</h3>
+                            <p class="stat-value">789</p>
+                            <p class="stat-change negative">-3% from last month</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m19 14-5-5-9 9-3-3"></path>
+                                <path d="M18 22H4a2 2 0 0 1-2-2V6"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Success Rate</h3>
+                            <p class="stat-value">98%</p>
+                            <p class="stat-change positive">+2% from last month</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="content-area">
+                    <div class="card fade-in">
+                        <div class="card-header">
+                            <h2 class="card-title">Patient Information</h2>
+                        </div>
+                        <div class="card-content">
+                            <p class="section-description">Enter the patient's details and upload a medical document if available.</p>
+                            <div class="form-group">
+                                <label class="form-label" for="pdf-upload">Upload Medical Document (PDF)</label>
+                                <input type="file" id="pdf-upload" class="form-control" accept=".pdf">
+                                <div id="pdf-preview"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="patient-name">Patient Name <span class="required">*</span></label>
+                                <input type="text" id="patient-name" class="form-control" placeholder="Full Name" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="patient-age">Age</label>
+                                    <input type="number" id="patient-age" class="form-control" placeholder="Years">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="patient-gender">Gender</label>
+                                    <select id="patient-gender" class="form-control">
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="patient-id">Patient ID</label>
+                                    <input type="text" id="patient-id" class="form-control" placeholder="Unique ID">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card fade-in">
+                        <div class="card-header">
+                            <h2 class="card-title">SOAP Note Details</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="tabs soap-tabs">
+                                <div class="tab active" data-tab="subjective">Subjective</div>
+                                <div class="tab" data-tab="objective">Objective</div>
+                                <div class="tab" data-tab="assessment">Assessment</div>
+                                <div class="tab" data-tab="plan">Plan</div>
+                                <div class="tab" data-tab="soap-result">SOAP Note</div>
+                            </div>
+                            <div class="tab-content active" data-tab-content="subjective">
+                                <div class="form-group">
+                                    <label class="form-label" for="subjective-data">Chief Complaint & History <span class="required">*</span></label>
+                                    <textarea id="subjective-data" class="form-control" rows="4" placeholder="Enter patient's symptoms, complaints, and relevant history..." required></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button id="generate-soap" class="btn btn-primary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 3v12"></path>
+                                            <path d="m8 11 4 4 4-4"></path>
+                                            <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"></path>
+                                        </svg>
+                                        Generate SOAP Note
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="tab-content" data-tab-content="objective">
+                                <div class="form-group">
+                                    <label class="form-label" for="objective-data">Physical Examination & Lab Results</label>
+                                    
+                                    <!-- Vital Signs Container -->
+                                    <div class="vital-signs-container">
+                                        <h3 class="section-title">Vital Signs</h3>
+                                        <div class="form-row vital-signs-grid">
+                                            <div class="form-group">
+                                                <label class="form-label">Blood Pressure</label>
+                                                <input type="text" id="vital-bp" class="form-control" placeholder="e.g., 120/80 mmHg">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Heart Rate</label>
+                                                <input type="text" id="vital-hr" class="form-control" placeholder="e.g., 72 bpm">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Temperature</label>
+                                                <input type="text" id="vital-temp" class="form-control" placeholder="e.g., 98.6°F">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Respiratory Rate</label>
+                                                <input type="text" id="vital-rr" class="form-control" placeholder="e.g., 16/min">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">SpO2</label>
+                                                <input type="text" id="vital-spo2" class="form-control" placeholder="e.g., 98%">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Weight</label>
+                                                <input type="text" id="vital-weight" class="form-control" placeholder="e.g., 70 kg">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lab Tests Container -->
+                                    <div class="lab-tests-container">
+                                        <h3 class="section-title">Laboratory Tests</h3>
+                                        <div class="lab-tests-grid">
+                                            <!-- Hematology -->
+                                            <div class="lab-test-category">
+                                                <h4 class="category-title">Hematology</h4>
+                                                <div class="form-row lab-test-items">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Hemoglobin</label>
+                                                        <input type="text" id="lab-hgb" class="form-control" placeholder="g/dL">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">WBC</label>
+                                                        <input type="text" id="lab-wbc" class="form-control" placeholder="x10³/µL">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Platelets</label>
+                                                        <input type="text" id="lab-plt" class="form-control" placeholder="x10³/µL">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Chemistry -->
+                                            <div class="lab-test-category">
+                                                <h4 class="category-title">Chemistry</h4>
+                                                <div class="form-row lab-test-items">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Glucose</label>
+                                                        <input type="text" id="lab-glucose" class="form-control" placeholder="mg/dL">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Creatinine</label>
+                                                        <input type="text" id="lab-creatinine" class="form-control" placeholder="mg/dL">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">BUN</label>
+                                                        <input type="text" id="lab-bun" class="form-control" placeholder="mg/dL">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Electrolytes -->
+                                            <div class="lab-test-category">
+                                                <h4 class="category-title">Electrolytes</h4>
+                                                <div class="form-row lab-test-items">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Na+</label>
+                                                        <input type="text" id="lab-sodium" class="form-control" placeholder="mEq/L">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">K+</label>
+                                                        <input type="text" id="lab-potassium" class="form-control" placeholder="mEq/L">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Cl-</label>
+                                                        <input type="text" id="lab-chloride" class="form-control" placeholder="mEq/L">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Additional Tests -->
+                                            <div class="lab-test-category">
+                                                <h4 class="category-title">Additional Tests</h4>
+                                                <div class="form-row lab-test-items">
+                                                    <div class="form-group">
+                                                        <label class="form-label">Test Name</label>
+                                                        <input type="text" id="lab-additional-1" class="form-control" placeholder="Value">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Test Name</label>
+                                                        <input type="text" id="lab-additional-2" class="form-control" placeholder="Value">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Test Name</label>
+                                                        <input type="text" id="lab-additional-3" class="form-control" placeholder="Value">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group mt-4">
+                                        <label class="form-label" for="objective-data">Additional Physical Examination Findings</label>
+                                        <textarea id="objective-data" class="form-control" rows="4" placeholder="Enter additional physical examination findings and test results..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-content" data-tab-content="assessment">
+                                <div class="form-group">
+                                    <label class="form-label" for="assessment-data">Diagnoses & Clinical Impressions</label>
+                                    <textarea id="assessment-data" class="form-control" rows="4" placeholder="Enter diagnoses and clinical reasoning..."></textarea>
+                                </div>
+                            </div>
+                            <div class="tab-content" data-tab-content="plan">
+                                <div class="form-group">
+                                    <label class="form-label" for="plan-data">Treatment Plan</label>
+                                    <textarea id="plan-data" class="form-control" rows="4" placeholder="Enter treatment plans, medications, follow-up instructions..."></textarea>
+                                </div>
+                            </div>
+                            <div class="tab-content" data-tab-content="soap-result" style="display: none;">
+                                <div id="soap-note-result-container"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loader -->
+                    <div id="loader" class="loader" style="display: none;">
+                        <div class="loader-content">
+                            <div class="loader-spinner">
+                                <svg class="spinner-svg" viewBox="0 0 50 50">
+                                    <circle class="spinner-circle" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                                </svg>
+                            </div>
+                            <div class="loader-text">Processing Your SOAP Note</div>
+                            <div class="loader-subtext">Analyzing medical data and generating recommendations...</div>
+                            <div class="loader-progress">
+                                <div class="loader-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div id="soap-results" style="display: none;">
+                        <div class="card fade-in">
+                            <div class="card-header">
+                                <h2 class="card-title">Generated SOAP Note</h2>
+                                <div>
+                                    <button class="btn btn-outline" id="print-soap">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                            <rect x="6" y="14" width="12" height="8"></rect>
+                                        </svg>
+                                        Print
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="soap-result">
+                                <div class="soap-section">
+                                    <h3 class="soap-header">S: Subjective</h3>
+                                    <div id="result-subjective" class="soap-content"></div>
+                                </div>
+                                
+                                <div class="soap-section">
+                                    <h3 class="soap-header">O: Objective</h3>
+                                    <div id="result-objective" class="soap-content"></div>
+                                </div>
+                                
+                                <div class="soap-section">
+                                    <h3 class="soap-header">A: Assessment</h3>
+                                    <div id="result-assessment" class="soap-content"></div>
+                                </div>
+                                
+                                <div class="soap-section">
+                                    <h3 class="soap-header">P: Plan</h3>
+                                    <div id="result-plan" class="soap-content"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card fade-in">
+                            <div class="card-header">
+                                <h2 class="card-title">Medication Recommendations</h2>
+                            </div>
+                            <div class="tabs">
+                                <div class="tab active" data-tab="hospital-meds">Hospital Medications</div>
+                                <div class="tab" data-tab="discharge-meds">Discharge Medications</div>
+                            </div>
+                            
+                            <div class="tab-content active" data-tab-content="hospital-meds">
+                                <div id="hospital-medications" class="medication-grid"></div>
+                            </div>
+                            
+                            <div class="tab-content" data-tab-content="discharge-meds">
+                                <div id="discharge-medications" class="medication-grid"></div>
+                            </div>
+                        </div>
+
+                        <div class="card fade-in">
+                            <div class="card-header">
+                                <h2 class="card-title">Patient Wellness & Discharge Treatment (PWDT)</h2>
+                            </div>
+                            <div id="pwdt-content" class="pwdt-section">
+                                <div class="pwdt-grid">
+                                    <!-- Medication Instructions -->
+                                    <div class="pwdt-card">
+                                        <div class="pwdt-card-header">
+                                            <div class="pwdt-card-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                                </svg>
+                                            </div>
+                                            <h3 class="pwdt-card-title">Medication Instructions</h3>
+                                        </div>
+                                        <div class="pwdt-card-content">
+                                            <ul class="pwdt-list" id="pwdt-medications"></ul>
+                                        </div>
+                                    </div>
+
+                                    <!-- Follow-up Care -->
+                                    <div class="pwdt-card">
+                                        <div class="pwdt-card-header">
+                                            <div class="pwdt-card-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                                                </svg>
+                                            </div>
+                                            <h3 class="pwdt-card-title">Follow-up Care</h3>
+                                        </div>
+                                        <div class="pwdt-card-content">
+                                            <ul class="pwdt-list" id="pwdt-followup"></ul>
+                                        </div>
+                                    </div>
+
+                                    <!-- Warning Signs -->
+                                    <div class="pwdt-card">
+                                        <div class="pwdt-card-header">
+                                            <div class="pwdt-card-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                                </svg>
+                                            </div>
+                                            <h3 class="pwdt-card-title">Warning Signs</h3>
+                                        </div>
+                                        <div class="pwdt-card-content">
+                                            <div class="pwdt-warning">
+                                                <div class="pwdt-warning-title">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                                    </svg>
+                                                    Seek Immediate Medical Attention
+                                                </div>
+                                                <div class="pwdt-warning-content" id="pwdt-warnings"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lifestyle Recommendations -->
+                                    <div class="pwdt-card">
+                                        <div class="pwdt-card-header">
+                                            <div class="pwdt-card-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                                </svg>
+                                            </div>
+                                            <h3 class="pwdt-card-title">Lifestyle Recommendations</h3>
+                                        </div>
+                                        <div class="pwdt-card-content">
+                                            <ul class="pwdt-list" id="pwdt-lifestyle"></ul>
+                                        </div>
+                                    </div>
+
+                                    <!-- Diet & Exercise -->
+                                    <div class="pwdt-card">
+                                        <div class="pwdt-card-header">
+                                            <div class="pwdt-card-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                                                    <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                                                    <line x1="6" y1="1" x2="6" y2="4"></line>
+                                                    <line x1="10" y1="1" x2="10" y2="4"></line>
+                                                    <line x1="14" y1="1" x2="14" y2="4"></line>
+                                                </svg>
+                                            </div>
+                                            <h3 class="pwdt-card-title">Diet & Exercise Guidelines</h3>
+                                        </div>
+                                        <div class="pwdt-card-content">
+                                            <ul class="pwdt-list" id="pwdt-diet-exercise"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Additional Notes -->
+                                <div class="pwdt-note">
+                                    <div class="pwdt-note-title">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                        </svg>
+                                        Important Notes
+                                    </div>
+                                    <div class="pwdt-note-content" id="pwdt-notes"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+
+    <style>
+    .loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.95);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        backdrop-filter: blur(5px);
+    }
+
+    .loader-content {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        max-width: 400px;
+        width: 90%;
+    }
+
+    .loader-spinner {
+        margin-bottom: 1.5rem;
+    }
+
+    .spinner-svg {
+        width: 50px;
+        height: 50px;
+        animation: rotate 2s linear infinite;
+    }
+
+    .spinner-circle {
+        stroke: var(--primary-color);
+        stroke-linecap: round;
+        animation: dash 1.5s ease-in-out infinite;
+    }
+
+    .loader-text {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .loader-subtext {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    .loader-progress {
+        width: 100%;
+        height: 4px;
+        background-color: var(--border-color);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .loader-progress-bar {
+        height: 100%;
+        background-color: var(--primary-color);
+        width: 0;
+        animation: progress 2s ease-in-out infinite;
+    }
+
+    @keyframes rotate {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes dash {
+        0% {
+            stroke-dasharray: 1, 150;
+            stroke-dashoffset: 0;
+        }
+        50% {
+            stroke-dasharray: 90, 150;
+            stroke-dashoffset: -35;
+        }
+        100% {
+            stroke-dasharray: 90, 150;
+            stroke-dashoffset: -124;
+        }
+    }
+
+    @keyframes progress {
+        0% {
+            width: 0;
+        }
+        50% {
+            width: 100%;
+        }
+        100% {
+            width: 0;
+        }
+    }
+    </style>
+</body>
+</html>
